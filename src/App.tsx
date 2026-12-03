@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 import { collections, featuredProducts } from './data';
 import Reveal from './components/Reveal';
