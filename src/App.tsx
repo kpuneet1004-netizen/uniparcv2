@@ -10,8 +10,12 @@ export default function App() {
   const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntroDone(true), 950);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setIntroDone(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setIntroDone(true), 950);
     if (!reduceMotion) {
       const ctx = gsap.context(() => {
         gsap.fromTo('.hero-copy > *', { y: 48, autoAlpha: 0 }, {
