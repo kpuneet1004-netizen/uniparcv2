@@ -7,19 +7,17 @@ type AudioToggleProps = { onEnabledChange?: (enabled: boolean) => void };
 
 export default function AudioToggle({ onEnabledChange }: AudioToggleProps) {
   const [enabled, setEnabled] = useState(false);
+  const [preferredOn, setPreferredOn] = useState(() => {
+    try { return window.localStorage.getItem(STORAGE_KEY) === 'true'; } catch { return false; }
+  });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeFrame = useRef<number | null>(null);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) audio.volume = 0;
-    // Persisted preference is intentionally not autoplayed. The next user gesture
-    // is required by browser audio policies before the soundtrack can start.
-    try {
-      window.localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // Storage may be unavailable in private browsing; audio still works.
-    }
+    // Restore the preference label only. Playback waits for a user gesture.
+    // This honors browser autoplay policy without losing the saved choice.
     return () => {
       if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
       if (audio) {
@@ -53,6 +51,7 @@ export default function AudioToggle({ onEnabledChange }: AudioToggleProps) {
     if (!audio) return;
     if (enabled) {
       setEnabled(false);
+      setPreferredOn(false);
       onEnabledChange?.(false);
       try { window.localStorage.setItem(STORAGE_KEY, 'false'); } catch { /* optional */ }
       fadeTo(0);
@@ -62,6 +61,7 @@ export default function AudioToggle({ onEnabledChange }: AudioToggleProps) {
       audio.volume = 0;
       await audio.play();
       setEnabled(true);
+      setPreferredOn(true);
       onEnabledChange?.(true);
       try { window.localStorage.setItem(STORAGE_KEY, 'true'); } catch { /* optional */ }
       fadeTo(0.22);
@@ -74,9 +74,9 @@ export default function AudioToggle({ onEnabledChange }: AudioToggleProps) {
   return (
     <>
       <audio ref={audioRef} src="/assets/Audio.mp3" loop preload="none" />
-      <button className="audio-toggle" onClick={() => void toggle()} aria-pressed={enabled} aria-label={enabled ? 'Turn soundtrack off' : 'Turn soundtrack on'}>
+      <button className="audio-toggle" onClick={() => void toggle()} aria-pressed={enabled} aria-label={enabled ? 'Turn soundtrack off' : preferredOn ? 'Resume saved soundtrack; tap to activate' : 'Turn soundtrack on'}>
         {enabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-        <span>SOUND {enabled ? 'ON' : 'OFF'}</span>
+        <span>SOUND {enabled ? 'ON' : preferredOn ? 'ON · TAP' : 'OFF'}</span>
       </button>
     </>
   );
