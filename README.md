@@ -1,11 +1,11 @@
 # UNIPARC
 
-A culture-first, immersive storefront experience for UNIPARC.
+A culture-first, industrial-metallic storefront for UNIPARC.
 
 ## Stack
 - React 19 + TypeScript + Vite
-- GSAP + ScrollTrigger for intentional motion
-- Three.js reserved for selectively deployed 3D scenes
+- GSAP + ScrollTrigger for scroll choreography
+- Three.js chrome artifact with Web Audio analyser response
 - Cloudflare Workers Static Assets
 
 ## Local development
@@ -21,19 +21,21 @@ npm run build
 ```
 
 ## Cloudflare deployment
-GitHub Actions deploys `main` to Cloudflare Workers after each push using `.github/workflows/deploy.yml`.
+GitHub Actions deploys `main` to the Cloudflare Worker named `uniparcv2`, matching the Cloudflare Builds project shown in the dashboard. The workflow runs typecheck, builds `dist/`, then runs Wrangler deploy.
 
-Add these repository Actions secrets under **Settings → Secrets and variables → Actions**:
-- `CLOUDFLARE_API_TOKEN` — API token with permission to deploy Workers
+Add repository Actions secrets under **Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN` — token with Workers Scripts edit and account permissions needed for deployment
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID
 
-The workflow runs typecheck, builds `dist/`, then runs `wrangler deploy`. You can also trigger it manually from the Actions tab. The Wrangler configuration serves `dist/` and enables SPA fallback.
+If the custom domain `uniparc.in` is currently attached to a different Worker (such as `uniparc`), attach the domain/route to `uniparcv2` or change the Cloudflare Builds project to target the existing Worker. Do not paste API tokens into chat.
 
-## Commerce status
-The current homepage is an experiential frontend foundation. Product data and remote editorial imagery are illustrative placeholders. Connect approved product catalog, photography, cart, checkout, inventory, shipping, and policy data before accepting orders.
+## Commerce and asset status
+Product names, prices, color options and marketplace search destinations are centralized in `src/data/products.ts`. Amazon and Flipkart links currently open drop-specific searches, not verified product SKU pages. Current repository imagery is editorial/product-showcase photography; dedicated front/back garment views and color-specific product photography are still needed for fully accurate gallery swaps and colorway previews. Size chart values are fit-guide placeholders and should be checked against production samples.
+
+The official logo file was not present in `public/assets/`; `public/assets/uniparc-logo.svg` is a new vector lockup fallback, not a recovered official logo. Replace it with the approved brand asset when supplied.
 
 ## Accessibility and performance
 - Sound is opt-in; no autoplay.
 - Reduced-motion preferences are respected.
-- Below-the-fold imagery is lazy-loaded.
-- Heavy WebGL should be deferred and used only where it adds clear value.
+- Product and collection images are lazy-loaded.
+- Three.js and GSAP are split into dedicated build chunks.
