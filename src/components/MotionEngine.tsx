@@ -37,6 +37,7 @@ export default function MotionEngine(){
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const cleanupListeners:Array<()=>void>=[];
     const context=gsap.context(()=>{
       gsap.from('.hero-line > span',{yPercent:115,rotateX:-12,transformOrigin:'50% 100%',letterSpacing:'-.035em',duration:1.2,ease:'expo.out',stagger:.13,delay:1.45});
       gsap.from('.hero-copy .eyebrow,.hero-sub,.hero-copy .text-cta,.hero-note',{y:24,opacity:0,duration:.9,ease:'expo.out',stagger:.1,delay:1.7});
@@ -53,6 +54,29 @@ export default function MotionEngine(){
       gsap.utils.toArray<HTMLElement>('.product-card').forEach((el,i)=>{
         gsap.fromTo(el,{y:36,opacity:0},{y:0,opacity:1,duration:.85,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*.08});
       });
+
+      document.querySelectorAll<HTMLElement>('.product-image').forEach((card)=>{
+        const pill=card.querySelector<HTMLElement>('.inspect-follower');
+        if(!pill)return;
+        const xTo=gsap.quickTo(pill,'x',{duration:.34,ease:'power3.out'});
+        const yTo=gsap.quickTo(pill,'y',{duration:.34,ease:'power3.out'});
+        const enter=()=>gsap.to(pill,{autoAlpha:1,scale:1,duration:.22,ease:'power2.out'});
+        const leave=()=>gsap.to(pill,{autoAlpha:0,scale:.88,x:0,y:0,duration:.25,ease:'power2.out'});
+        const move=(event:PointerEvent)=>{const rect=card.getBoundingClientRect();xTo(event.clientX-rect.left-rect.width/2);yTo(event.clientY-rect.top-rect.height/2);};
+        card.addEventListener('pointerenter',enter);card.addEventListener('pointerleave',leave);card.addEventListener('pointermove',move);
+        cleanupListeners.push(()=>{card.removeEventListener('pointerenter',enter);card.removeEventListener('pointerleave',leave);card.removeEventListener('pointermove',move);});
+      });
+      document.querySelectorAll<HTMLElement>('.comparison').forEach((comparison)=>{
+        const line=comparison.querySelector<HTMLElement>('.compare-line');
+        if(!line)return;
+        const move=(event:PointerEvent)=>{const rect=comparison.getBoundingClientRect(),lineX=rect.left+rect.width*(parseFloat(line.style.left||'50%')/100);const near=Math.abs(event.clientX-lineX)<90;gsap.to(line,{scale:near?1.08:1,duration:.24,ease:'power2.out'});};
+        comparison.addEventListener('pointermove',move);
+        cleanupListeners.push(()=>comparison.removeEventListener('pointermove',move));
+      });
+      ScrollTrigger.create({trigger:'.market-strip',start:'top bottom',end:'bottom top',onUpdate:self=>{
+        const velocity=self.getVelocity(),track=document.querySelector<HTMLElement>('.market-track');
+        if(track){track.style.setProperty('--marquee-duration',Math.max(8,Math.min(30,24-Math.abs(velocity)/220))+'s');gsap.to(track,{skewY:gsap.utils.clamp(-.6,.6,velocity/7000),duration:.2,overwrite:true});}
+      }});
       gsap.to('.final-brand',{yPercent:-8,ease:'none',scrollTrigger:{trigger:'.final-brand',start:'top bottom',end:'bottom bottom',scrub:1.1}});
       if(window.matchMedia('(min-width: 900px)').matches){
         ScrollTrigger.create({trigger:'.story-layout',start:'top top+=92',end:'+=850',pin:'.story-feature',pinSpacing:false,anticipatePin:1});
@@ -61,7 +85,7 @@ export default function MotionEngine(){
     });
     const refresh=()=>ScrollTrigger.refresh();
     window.addEventListener('load',refresh,{once:true});
-    return()=>{window.removeEventListener('load',refresh);context.revert();gsap.ticker.remove(tick);lenis.destroy();ScrollTrigger.getAll().forEach(t=>t.kill());document.documentElement.classList.remove('motion-ready');};
+    return()=>{window.removeEventListener('load',refresh);cleanupListeners.forEach(fn=>fn());context.revert();gsap.ticker.remove(tick);lenis.destroy();ScrollTrigger.getAll().forEach(t=>t.kill());document.documentElement.classList.remove('motion-ready');};
   },[]);
   return null;
 }
