@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { Product } from '../data';
 
@@ -60,7 +60,7 @@ export default function ProductDrawer({ product, onClose }: ProductDrawerProps) 
         </header>
         <div className="drawer-content">
           <div className="drawer-gallery">
-            <div className="drawer-image-frame" style={{ '--garment-tone': currentColor.hex } as React.CSSProperties}>
+            <div className="drawer-image-frame" style={{ '--garment-tone': currentColor.hex } as CSSProperties}>
               <img src={currentImage} alt={`${product.name} — ${view} view`} />
               <span className="drawer-image-index">VIEW / {view.toUpperCase()}</span>
             </div>
