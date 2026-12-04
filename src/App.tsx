@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState,type CSSProperties} from 'react';
 import {ArrowDownRight,ArrowLeftRight,ArrowUpRight,Menu,X} from 'lucide-react';
-import {featuredProducts,universes,type Product} from './data/products';
+import {featuredProducts,type Product} from './data/products';
 import AudioToggle from './components/AudioToggle';
 
 const LOGO='/assets/UNIPARC%20LOGO.svg';
