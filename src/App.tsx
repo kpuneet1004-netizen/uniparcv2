@@ -85,6 +85,28 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const nodes = gsap.utils.toArray<HTMLElement>('.magnetic');
+    const cleanups = nodes.map((node) => {
+      const move = (event: PointerEvent) => {
+        const rect = node.getBoundingClientRect();
+        const x = (event.clientX - rect.left - rect.width / 2) * 0.16;
+        const y = (event.clientY - rect.top - rect.height / 2) * 0.16;
+        gsap.to(node, { x, y, duration: 0.28, ease: 'power3.out', overwrite: true });
+      };
+      const reset = () => gsap.to(node, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1,0.45)', overwrite: true });
+      node.addEventListener('pointermove', move);
+      node.addEventListener('pointerleave', reset);
+      return () => {
+        node.removeEventListener('pointermove', move);
+        node.removeEventListener('pointerleave', reset);
+        gsap.killTweensOf(node);
+      };
+    });
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
@@ -144,7 +166,7 @@ export default function App() {
             <h1 className="hero-title"><span className="headline-line">WEAR WHAT</span><span className="headline-line"><em>DEFINES</em> YOU<span className="period">.</span></span></h1>
             <div className="hero-bottom hero-bottomline">
               <p className="hero-description">For the things that make you, <strong>you.</strong><br />Culture isn't just what you consume.<br />It's what you carry.</p>
-              <a className="round-link" href="#philosophy" aria-label="Scroll to our philosophy"><ArrowDown size={19} /></a>
+              <a className="round-link magnetic" href="#philosophy" aria-label="Scroll to our philosophy"><ArrowDown size={19} /></a>
             </div>
           </div>
           <div className="hero-side-note">YOUR CULTURE. YOUR CANVAS. <span>— UNIPARC</span></div>
@@ -217,7 +239,7 @@ export default function App() {
           <p className="section-kicker">06 — COMMUNITY & CULTURE</p>
           <h2>YOUR WORLD.<br /><em>YOUR RULES.</em></h2>
           <p className="community-copy">A place for the stories, references and people that make culture feel personal. The archive keeps growing—with you in it.</p>
-          <a href="https://www.instagram.com/uniparc.in/" target="_blank" rel="noreferrer" className="closing-link">JOIN THE CULTURE <ArrowUpRight size={17} /></a>
+          <a href="https://www.instagram.com/uniparc.in/" target="_blank" rel="noreferrer" className="closing-link magnetic">JOIN THE CULTURE <ArrowUpRight size={17} /></a>
           <span className="closing-caption">THE UNIVERSE IS BIG ENOUGH FOR ALL OF US.</span>
         </section>
       </main>
