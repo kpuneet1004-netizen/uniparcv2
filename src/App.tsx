@@ -8,7 +8,7 @@ import ProductDrawer from './components/ProductDrawer';
 import LensSection from './components/LensSection';
 import MetalArtifact from './components/MetalArtifact';
 gsap.registerPlugin(ScrollTrigger);
-const LOGO='/assets/UNIPARC%20Logo.png';
+const LOGO='/assets/UNIPARC%20LOGO.svg';
 export default function App(){
  const [menuOpen,setMenuOpen]=useState(false),[activeUniverse,setActiveUniverse]=useState<ProductUniverse|'All'>('All'),[activeProduct,setActiveProduct]=useState<Product|null>(null),[soundOn,setSoundOn]=useState(false),[audioLevel,setAudioLevel]=useState(0);
  const visibleProducts=useMemo(()=>activeUniverse==='All'?featuredProducts:featuredProducts.filter(p=>p.universe===activeUniverse),[activeUniverse]);
