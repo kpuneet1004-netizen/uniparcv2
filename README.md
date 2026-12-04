@@ -27,12 +27,12 @@ Add repository Actions secrets under **Settings → Secrets and variables → Ac
 - `CLOUDFLARE_API_TOKEN` — token with Workers Scripts edit and account permissions needed for deployment
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID
 
-Wrangler is configured to bind both `uniparc.in/*` and `www.uniparc.in/*` to `uniparcv2` during deployment. DNS for the hostnames must exist in the `uniparc.in` Cloudflare zone and be proxied through Cloudflare. The deploy token needs Workers Scripts edit plus Zone read and Workers Routes edit permissions to manage these routes. Do not paste API tokens into chat.
+The `uniparcv2` Worker is deployed on its `workers.dev` address. An attempt to attach `uniparc.in` and `www.uniparc.in` as routes failed because the Cloudflare account used by this deployment does not contain the `uniparc.in` zone (Cloudflare error 10083). To bind the custom domain, use the Cloudflare account that owns the `uniparc.in` zone, update `CLOUDFLARE_ACCOUNT_ID` and ensure the token has Workers Scripts edit, Zone read, and Workers Routes edit permissions. Keep the `workers.dev` endpoint enabled until the custom-domain route succeeds. Do not paste API tokens into chat.
 
 ## Commerce and asset status
 Product names, prices, color options and marketplace search destinations are centralized in `src/data/products.ts`. Amazon and Flipkart links currently open drop-specific searches, not verified product SKU pages. Current repository imagery is editorial/product-showcase photography; dedicated front/back garment views and color-specific product photography are still needed for fully accurate gallery swaps and colorway previews. Size chart values are fit-guide placeholders and should be checked against production samples.
 
-The uploaded official logo `public/assets/UNIPARC Logo.png` is used in the sticky header and footer. A generated SVG lockup remains in the assets folder but is not used for the site logo.
+The site header and footer use `public/assets/UNIPARC LOGO.svg` as the logo source.
 
 ## Accessibility and performance
 - Sound is opt-in; no autoplay.
