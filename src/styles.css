@@ -115,3 +115,20 @@
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
   .fabric-ripple{display:none}
 }
+
+/* Refined loader, analyser bars and drawer transitions */
+.lux-loader-mark{display:block;width:clamp(120px,18vw,190px);height:52px}
+.lux-loader-mark img{width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1)}
+.audio-reactive i{height:8px;transform:scaleY(var(--audio-level,.15));transition:transform .07s linear}
+.audio-reactive i:nth-child(2),.audio-reactive i:nth-child(6){height:5px}
+.audio-reactive i:nth-child(3),.audio-reactive i:nth-child(5){height:9px}
+.audio-reactive i:nth-child(4){height:11px}
+.drawer-backdrop{animation:drawer-backdrop-in .45s cubic-bezier(.16,1,.3,1) both}
+.product-drawer{animation:drawer-panel-in .62s cubic-bezier(.16,1,.3,1) both;clip-path:inset(0 0 0 0)}
+.drawer-backdrop.is-closing{animation:drawer-backdrop-out .38s cubic-bezier(.7,0,.84,0) both}
+.drawer-backdrop.is-closing .product-drawer{animation:drawer-panel-out .42s cubic-bezier(.7,0,.84,0) both}
+@keyframes drawer-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes drawer-backdrop-out{to{opacity:0}}
+@keyframes drawer-panel-in{from{clip-path:inset(0 0 0 100%);transform:translateX(3%)}to{clip-path:inset(0);transform:translateX(0)}}
+@keyframes drawer-panel-out{to{clip-path:inset(0 0 0 100%);transform:translateX(3%)}}
+@media (prefers-reduced-motion:reduce){.drawer-backdrop,.product-drawer,.drawer-backdrop.is-closing,.drawer-backdrop.is-closing .product-drawer{animation:none!important}}
