@@ -3,7 +3,9 @@ import { Volume2, VolumeX } from 'lucide-react';
 
 const STORAGE_KEY = 'uniparc-sound-enabled';
 
-export default function AudioToggle() {
+type AudioToggleProps = { onEnabledChange?: (enabled: boolean) => void };
+
+export default function AudioToggle({ onEnabledChange }: AudioToggleProps) {
   const [enabled, setEnabled] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeFrame = useRef<number | null>(null);
@@ -51,6 +53,7 @@ export default function AudioToggle() {
     if (!audio) return;
     if (enabled) {
       setEnabled(false);
+      onEnabledChange?.(false);
       try { window.localStorage.setItem(STORAGE_KEY, 'false'); } catch { /* optional */ }
       fadeTo(0);
       return;
@@ -59,10 +62,12 @@ export default function AudioToggle() {
       audio.volume = 0;
       await audio.play();
       setEnabled(true);
+      onEnabledChange?.(true);
       try { window.localStorage.setItem(STORAGE_KEY, 'true'); } catch { /* optional */ }
       fadeTo(0.22);
     } catch {
       setEnabled(false);
+      onEnabledChange?.(false);
     }
   };
 
