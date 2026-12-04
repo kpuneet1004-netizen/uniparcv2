@@ -32,7 +32,7 @@ If the custom domain `uniparc.in` is currently attached to a different Worker (s
 ## Commerce and asset status
 Product names, prices, color options and marketplace search destinations are centralized in `src/data/products.ts`. Amazon and Flipkart links currently open drop-specific searches, not verified product SKU pages. Current repository imagery is editorial/product-showcase photography; dedicated front/back garment views and color-specific product photography are still needed for fully accurate gallery swaps and colorway previews. Size chart values are fit-guide placeholders and should be checked against production samples.
 
-The official logo file was not present in `public/assets/`; `public/assets/uniparc-logo.svg` is a new vector lockup fallback, not a recovered official logo. Replace it with the approved brand asset when supplied.
+The uploaded official logo `public/assets/UNIPARC Logo.png` is used in the sticky header and footer. A generated SVG lockup remains in the assets folder but is not used for the site logo.
 
 ## Accessibility and performance
 - Sound is opt-in; no autoplay.
