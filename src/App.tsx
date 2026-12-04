@@ -1,64 +1,84 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight, Menu, X, Sparkles } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-gsap.registerPlugin(ScrollTrigger);
-import { collections, featuredProducts } from './data';
+import { collections, featuredProducts, universes, type Product, type ProductUniverse } from './data';
 import Reveal from './components/Reveal';
 import AudioToggle from './components/AudioToggle';
+import ProductDrawer from './components/ProductDrawer';
+import LensSection from './components/LensSection';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [activeUniverse, setActiveUniverse] = useState<ProductUniverse | 'All'>('All');
+  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [soundOn, setSoundOn] = useState(false);
+
+  const closeProduct = useCallback(() => setActiveProduct(null), []);
+  const playUiClick = useCallback(() => {
+    if (!soundOn || !window.AudioContext) return;
+    try {
+      const context = new window.AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(640, context.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(420, context.currentTime + 0.035);
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.018, context.currentTime + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.055);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.06);
+      oscillator.onended = () => void context.close();
+    } catch {
+      // Tactile audio is optional; interaction remains functional without it.
+    }
+  }, [soundOn]);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
       setIntroDone(true);
       return;
     }
-    const timer = window.setTimeout(() => setIntroDone(true), 1550);
-    if (!reduceMotion) {
-      const ctx = gsap.context(() => {
-        const entrance = gsap.timeline({ delay: 0.35 });
-        entrance.fromTo('.hero-copy .eyebrow', { y: 20, autoAlpha: 0, letterSpacing: '0.4em' }, {
-          y: 0, autoAlpha: 1, letterSpacing: '0.13em', duration: 0.7, ease: 'power3.out',
-        }).fromTo('.hero h1 .hero-line', { yPercent: 115, rotateX: -35 }, {
-          yPercent: 0, rotateX: 0, duration: 1.15, stagger: 0.12, ease: 'power4.out',
-        }, '-=0.25').fromTo('.hero-bottom, .hero-side-note, .hero-index', { y: 24, autoAlpha: 0 }, {
-          y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out',
-        }, '-=0.5');
-        gsap.fromTo('.hero-orbit', { scale: 0.65, autoAlpha: 0, rotate: -35 }, {
-          scale: 1, autoAlpha: 1, rotate: 0, duration: 1.8, ease: 'expo.out',
-        });
-        gsap.to('.hero-orbit', { rotate: 360, duration: 42, repeat: -1, ease: 'none' });
-        gsap.to('.hero-orbit-inner', { y: -18, duration: 3.6, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-        gsap.to('.hero-orbit-inner', { rotate: -360, duration: 29, repeat: -1, ease: 'none' });
-      });
-      return () => {
-        window.clearTimeout(timer);
-        ctx.revert();
-      };
-    }
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => setIntroDone(true), 1050);
+    const ctx = gsap.context(() => {
+      gsap.timeline({ delay: 0.12 })
+        .fromTo('.hero-kicker', { y: 18, autoAlpha: 0, letterSpacing: '0.35em' }, { y: 0, autoAlpha: 1, letterSpacing: '0.14em', duration: 0.65, ease: 'power3.out' })
+        .fromTo('.hero-title .headline-line', { yPercent: 112, rotateX: -30 }, { yPercent: 0, rotateX: 0, duration: 1.05, stagger: 0.11, ease: 'power4.out' }, '-=0.2')
+        .fromTo('.hero-description, .hero-bottomline, .hero-coordinates', { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.08, ease: 'power3.out' }, '-=0.45');
+      gsap.fromTo('.hero-emblem', { scale: 0.72, autoAlpha: 0, rotate: -24 }, { scale: 1, autoAlpha: 1, rotate: 0, duration: 1.45, ease: 'expo.out' });
+      gsap.to('.hero-emblem', { rotate: 360, duration: 48, repeat: -1, ease: 'none' });
+      gsap.to('.hero-emblem-core', { y: -14, duration: 3.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      gsap.to('.hero-emblem-core', { rotate: -360, duration: 32, repeat: -1, ease: 'none' });
+      gsap.to('.hero-emblem', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.opening', start: 'top top', end: 'bottom top', scrub: 1 } });
+    });
+    return () => {
+      window.clearTimeout(timer);
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.section-kicker, .section-heading h2, .intro-grid h2, .manifesto-band p, .closing-section h2').forEach((node) => {
-        gsap.fromTo(node, { y: 42, autoAlpha: 0, clipPath: 'inset(0 0 35% 0)' }, {
+      gsap.utils.toArray<HTMLElement>('.reveal-motion').forEach((node) => {
+        gsap.fromTo(node, { y: 42, autoAlpha: 0, clipPath: 'inset(0 0 18% 0)' }, {
           y: 0, autoAlpha: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: node, start: 'top 86%', once: true },
+          scrollTrigger: { trigger: node, start: 'top 87%', once: true },
         });
       });
-      gsap.to('.manifesto-band', {
-        backgroundColor: '#c7ff00', color: '#10100f', ease: 'none',
-        scrollTrigger: { trigger: '.manifesto-band', start: 'top 75%', end: 'bottom 25%', scrub: 0.8 },
+      gsap.to('.philosophy-band', {
+        backgroundColor: '#D4FF00', color: '#09090B', ease: 'none',
+        scrollTrigger: { trigger: '.philosophy-band', start: 'top 78%', end: 'bottom 24%', scrub: 0.75 },
       });
-      gsap.to('.closing-orbit', {
-        rotate: 180, scale: 1.18, ease: 'none',
-        scrollTrigger: { trigger: '.closing-section', start: 'top bottom', end: 'bottom top', scrub: 1 },
+      gsap.to('.community-orbit', {
+        rotate: 180, scale: 1.12, ease: 'none',
+        scrollTrigger: { trigger: '.community-section', start: 'top bottom', end: 'bottom top', scrub: 1 },
       });
     });
     return () => ctx.revert();
@@ -69,18 +89,30 @@ export default function App() {
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
+  const visibleProducts = activeUniverse === 'All'
+    ? featuredProducts
+    : featuredProducts.filter((product) => product.universe === activeUniverse);
+
+  const chooseUniverse = (universe: ProductUniverse | 'All') => {
+    setActiveUniverse(universe);
+    playUiClick();
+  };
+
   return (
     <div className={`site-shell ${introDone ? 'intro-done' : ''}`}>
       <div className="intro-mark" aria-hidden="true"><span>U</span><i /></div>
-      <div className="announcement"><span>MADE FOR THE CULTURE</span><span>NOT JUST THE CLOTHES</span><span>FREE SHIPPING ABOVE ₹1,499</span></div>
+      <div className="announcement"><span>MADE FOR THE CULTURE</span><span>NOT JUST THE CLOTHES</span><span>HEAVYWEIGHT · 250 GSM</span></div>
       <header className="site-header">
-        <a href="#top" className="wordmark" aria-label="UNIPARC home">UNI<span>PARC</span><sup>®</sup></a>
+        <a href="#opening" className="wordmark" aria-label="UNIPARC home">UNI<span>PARC</span><sup>®</sup></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#collections">EXPLORE</a><a href="#featured">SHOP</a><a href="#manifesto">OUR WORLD</a>
+          <a href="#opening">EXPLORE</a>
+          <a href="#universes">COLLECTIONS</a>
+          <a href="#archive">SHOP</a>
+          <a href="#philosophy">OUR WORLD</a>
         </nav>
         <div className="header-actions">
-          <AudioToggle />
-          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>
+          <AudioToggle onEnabledChange={setSoundOn} />
+          <button className="menu-button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
@@ -88,14 +120,15 @@ export default function App() {
 
       {menuOpen && <div className="mobile-menu">
         <button className="mobile-menu-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X /></button>
-        <a href="#collections" onClick={() => setMenuOpen(false)}>EXPLORE</a>
-        <a href="#featured" onClick={() => setMenuOpen(false)}>SHOP</a>
-        <a href="#manifesto" onClick={() => setMenuOpen(false)}>OUR WORLD</a>
+        <a href="#opening" onClick={() => setMenuOpen(false)}>EXPLORE</a>
+        <a href="#universes" onClick={() => setMenuOpen(false)}>COLLECTIONS</a>
+        <a href="#archive" onClick={() => setMenuOpen(false)}>SHOP</a>
+        <a href="#philosophy" onClick={() => setMenuOpen(false)}>OUR WORLD</a>
         <span>WEAR WHAT DEFINES YOU.</span>
       </div>}
 
       <main id="top">
-        <section className="hero" onPointerMove={(event) => {
+        <section className="hero opening" id="opening" onPointerMove={(event) => {
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           const rect = event.currentTarget.getBoundingClientRect();
           event.currentTarget.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
@@ -104,80 +137,97 @@ export default function App() {
           <div className="hero-grain" />
           <div className="hero-topline"><span>INDEPENDENT CULTURE LABEL</span><span>EST. MMXXIV · INDIA</span></div>
           <div className="hero-signal" aria-hidden="true"><span>UNIVERSE // 001</span><span>IDENTITY IS INFINITE</span><i /></div>
-          <div className="hero-orbit" aria-hidden="true"><div className="orbit-dot" /><div className="orbit-cross">✳</div></div>
-          <div className="hero-orbit-inner" aria-hidden="true"><span>U</span></div>
+          <div className="hero-emblem" aria-hidden="true"><div className="emblem-dot" /><div className="emblem-cross">✳</div></div>
+          <div className="hero-emblem-core" aria-hidden="true"><span>U</span></div>
           <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-dot" /> A UNIVERSE OF CULTURE</p>
-            <h1><span className="hero-line">WEAR WHAT</span><span className="hero-line"><em>DEFINES</em> YOU<span className="period">.</span></span></h1>
-            <div className="hero-bottom">
-              <p>For the things that make you, <strong>you.</strong><br />Culture isn't just what you consume.<br />It's what you carry.</p>
-              <a className="round-link" href="#collections" aria-label="Explore collections"><ArrowDown size={19} /></a>
+            <p className="eyebrow hero-kicker"><span className="eyebrow-dot" /> A UNIVERSE OF CULTURE</p>
+            <h1 className="hero-title"><span className="headline-line">WEAR WHAT</span><span className="headline-line"><em>DEFINES</em> YOU<span className="period">.</span></span></h1>
+            <div className="hero-bottom hero-bottomline">
+              <p className="hero-description">For the things that make you, <strong>you.</strong><br />Culture isn't just what you consume.<br />It's what you carry.</p>
+              <a className="round-link" href="#philosophy" aria-label="Scroll to our philosophy"><ArrowDown size={19} /></a>
             </div>
           </div>
           <div className="hero-side-note">YOUR CULTURE. YOUR CANVAS. <span>— UNIPARC</span></div>
-          <div className="hero-index">01 <span>/</span> 04</div>
+          <div className="hero-index hero-coordinates">01 <span>/</span> 06</div>
         </section>
 
         <section className="ticker" aria-label="Brand statement"><div className="ticker-track">
-          {Array.from({ length: 4 }, (_, i) => <span key={i}>CULTURE IS PERSONAL <b>✳</b> WEAR IT LOUD <b>✳</b> BE UNAPOLOGETIC <b>✳</b> </span>)}
+          {Array.from({ length: 4 }, (_, index) => <span key={index}>CULTURE IS PERSONAL <b>✳</b> WEAR IT LOUD <b>✳</b> BE UNAPOLOGETIC <b>✳</b> </span>)}
         </div></section>
 
-        <section className="intro-section section-pad" id="manifesto">
-          <Reveal><p className="section-kicker">01 — THE WHY</p></Reveal>
+        <section className="philosophy-section section-pad" id="philosophy">
+          <Reveal><p className="section-kicker">02 — THE PHILOSOPHY</p></Reveal>
           <div className="intro-grid">
             <Reveal><h2>NOT MADE<br />TO <em>FIT IN.</em></h2></Reveal>
-            <Reveal delay={0.12}><div className="intro-statement"><span className="big-asterisk">✳</span><p>We believe the things you love should never need an explanation. The stories, sounds, games, worlds and moments that shaped you — they belong in your everyday.</p><p className="muted">We make culture wearable. Nothing more ordinary. Nothing less personal.</p><a href="#collections" className="text-link">GET TO KNOW US <ArrowUpRight size={15} /></a></div></Reveal>
+            <Reveal delay={0.12}><div className="intro-statement"><span className="big-asterisk">✳</span><p>We believe the things you love should never need an explanation. The stories, sounds, games, worlds and moments that shaped you — they belong in your everyday.</p><p className="muted">We make culture wearable. Nothing more ordinary. Nothing less personal.</p><a href="#universes" className="text-link">FIND YOUR WORLD <ArrowUpRight size={15} /></a></div></Reveal>
           </div>
         </section>
 
-        <section className="collection-section section-pad" id="collections">
-          <div className="section-heading"><div><p className="section-kicker">02 — FIND YOUR UNIVERSE</p><h2>MADE OF <em>MANY WORLDS.</em></h2></div><span className="heading-side">ONE PLACE. INFINITE IDENTITIES.</span></div>
-          <div className="collection-grid">
-            {collections.map((item, index) => <Reveal key={item.number} delay={index * 0.08}>
-              <a className={`collection-card collection-${item.tone}`} href="#featured">
-                <img src={item.image} alt="" loading="lazy" />
-                <div className="collection-overlay" />
-                <div className="collection-meta"><span>{item.number} / COLLECTION</span><span>{item.tag}</span></div>
-                <div className="collection-bottom"><div><h3>{item.title}</h3><p>{item.description}</p></div><span className="card-arrow"><ArrowUpRight size={20} /></span></div>
-              </a>
-            </Reveal>)}
-          </div>
-        </section>
-
-        <section className="manifesto-band">
+        <section className="philosophy-band">
           <span className="manifesto-small">A REMINDER, NOT A RULE.</span>
           <p>YOU DON'T HAVE<br />TO <em>EXPLAIN</em><br />WHAT YOU LOVE<span>.</span></p>
           <span className="manifesto-stamp">BE<br />YOUR<br />OWN<br />UNIVERSE ✳</span>
         </section>
 
-        <section className="featured-section section-pad" id="featured">
-          <div className="section-heading"><div><p className="section-kicker">03 — THE CULTURE, IN FORM</p><h2>THINGS WORTH <em>WEARING.</em></h2></div><a href="#collections" className="text-link">EXPLORE THE UNIVERSE <ArrowUpRight size={15} /></a></div>
+        <section className="universe-section section-pad" id="universes">
+          <div className="section-heading reveal-motion"><div><p className="section-kicker">03 — SWITCH YOUR UNIVERSE</p><h2>MADE OF <em>MANY WORLDS.</em></h2></div><span className="heading-side">ONE PLACE. INFINITE IDENTITIES.</span></div>
+          <div className="universe-toolbar">
+            <p>Every obsession has a home.</p>
+            <button className={activeUniverse === 'All' ? 'universe-filter is-active' : 'universe-filter'} onClick={() => chooseUniverse('All')} aria-pressed={activeUniverse === 'All'}>ALL WORLDS <span>↗</span></button>
+          </div>
+          <div className="collection-grid">
+            {collections.map((item, index) => <Reveal key={item.number} delay={index * 0.07}>
+              <button className={`collection-card collection-${item.tone} ${activeUniverse === item.universe ? 'is-current' : ''}`} onClick={() => chooseUniverse(item.universe)} aria-pressed={activeUniverse === item.universe}>
+                <img src={item.image} alt="" loading="lazy" decoding="async" />
+                <div className="collection-overlay" />
+                <div className="collection-meta"><span>{item.number} / UNIVERSE</span><span>{item.tag}</span></div>
+                <div className="collection-bottom"><div><h3>{item.title}</h3><p>{item.description}</p></div><span className="card-arrow"><ArrowUpRight size={20} /></span></div>
+              </button>
+            </Reveal>)}
+          </div>
+          <p className="universe-selection" aria-live="polite">{activeUniverse === 'All' ? 'SHOWING THE FULL CULTURE ARCHIVE' : `UNIVERSE SELECTED / ${activeUniverse.toUpperCase()}`}</p>
+        </section>
+
+        <LensSection onInteraction={playUiClick} />
+
+        <section className="archive-section section-pad" id="archive">
+          <div className="section-heading reveal-motion"><div><p className="section-kicker">05 — THE PRODUCT ARCHIVE</p><h2>THINGS WORTH <em>WEARING.</em></h2></div><span className="archive-count mono-label">{String(visibleProducts.length).padStart(2, '0')} / DROPS</span></div>
+          <div className="archive-filters" role="group" aria-label="Filter products by universe">
+            <button className={activeUniverse === 'All' ? 'is-active' : ''} onClick={() => chooseUniverse('All')}>ALL</button>
+            {universes.map((item) => <button key={item.name} className={activeUniverse === item.name ? 'is-active' : ''} onClick={() => chooseUniverse(item.name)}>{item.name.toUpperCase()}</button>)}
+          </div>
           <div className="product-grid">
-            {featuredProducts.map((product, index) => <Reveal key={product.name} delay={index * 0.1}>
+            {visibleProducts.map((product, index) => <Reveal key={product.id} delay={index * 0.08}>
               <article className="product-card">
-                <a className="product-image" href="#contact"><img src={product.image} alt={product.name} loading="lazy" /><span className="product-view">DISCOVER <ArrowUpRight size={14} /></span></a>
-                <div className="product-info"><div><p>{product.category}</p><h3>{product.name}</h3><span>{product.color}</span></div><strong>{product.price}</strong></div>
+                <button className="product-image" onClick={() => { setActiveProduct(product); playUiClick(); }} aria-label={`Discover ${product.name} drop ${product.drop}`}>
+                  <img src={product.image} alt={`${product.name} ${product.drop} UNIPARC tee`} loading="lazy" decoding="async" />
+                  <span className="product-view">DISCOVER <ArrowUpRight size={14} /></span>
+                  <span className="product-drop">{product.drop} / 003</span>
+                </button>
+                <div className="product-info"><div><p>{product.category}</p><h3>{product.name} / {product.drop}</h3><span>250 GSM · OVERSIZED</span></div><strong>{product.priceLabel}</strong></div>
               </article>
             </Reveal>)}
           </div>
-          <p className="product-disclaimer">CONCEPT PREVIEW — PRODUCT DATA, IMAGERY AND PRICES REQUIRE STORE INTEGRATION.</p>
+          <p className="archive-note">HEAVYWEIGHT 250 GSM · 100% COMBED COTTON · DROP-SHOULDER BOXY FIT</p>
         </section>
 
-        <section className="closing-section" id="contact">
-          <div className="closing-orbit" aria-hidden="true">✳</div>
-          <p className="section-kicker">04 — YOUR WORLD. YOUR RULES.</p>
-          <h2>FIND YOUR<br /><em>PLACE.</em></h2>
-          <a href="https://www.instagram.com/uniparc.in/" target="_blank" rel="noreferrer" className="closing-link">FOLLOW THE CULTURE <ArrowUpRight size={17} /></a>
+        <section className="community-section closing-section" id="community">
+          <div className="community-orbit" aria-hidden="true">✳</div>
+          <p className="section-kicker">06 — COMMUNITY & CULTURE</p>
+          <h2>YOUR WORLD.<br /><em>YOUR RULES.</em></h2>
+          <p className="community-copy">A place for the stories, references and people that make culture feel personal. The archive keeps growing—with you in it.</p>
+          <a href="https://www.instagram.com/uniparc.in/" target="_blank" rel="noreferrer" className="closing-link">JOIN THE CULTURE <ArrowUpRight size={17} /></a>
           <span className="closing-caption">THE UNIVERSE IS BIG ENOUGH FOR ALL OF US.</span>
         </section>
       </main>
 
       <footer className="site-footer">
-        <a href="#top" className="wordmark footer-logo">UNI<span>PARC</span><sup>®</sup></a>
+        <a href="#opening" className="wordmark footer-logo">UNI<span>PARC</span><sup>®</sup></a>
         <p>WEAR WHAT DEFINES YOU.</p>
-        <div><a href="https://www.instagram.com/uniparc.in/" target="_blank" rel="noreferrer">INSTAGRAM ↗</a><a href="#top">BACK TO TOP ↑</a></div>
+        <div><a href="https://www.instagram.com/uniparc.in/" target="_blank" rel="noreferrer">INSTAGRAM ↗</a><a href="#opening">BACK TO TOP ↑</a></div>
         <small>© {new Date().getFullYear()} UNIPARC. MADE FOR THE CULTURE.</small>
       </footer>
+      <ProductDrawer product={activeProduct} onClose={closeProduct} />
     </div>
   );
 }
