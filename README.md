@@ -21,12 +21,13 @@ npm run build
 ```
 
 ## Cloudflare deployment
-Connect this repository to Cloudflare Workers Builds:
-- Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
-- Root directory: `/`
+GitHub Actions deploys `main` to Cloudflare Workers after each push using `.github/workflows/deploy.yml`.
 
-The Wrangler configuration serves `dist/` and enables SPA fallback.
+Add these repository Actions secrets under **Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN` — API token with permission to deploy Workers
+- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID
+
+The workflow runs typecheck, builds `dist/`, then runs `wrangler deploy`. You can also trigger it manually from the Actions tab. The Wrangler configuration serves `dist/` and enables SPA fallback.
 
 ## Commerce status
 The current homepage is an experiential frontend foundation. Product data and remote editorial imagery are illustrative placeholders. Connect approved product catalog, photography, cart, checkout, inventory, shipping, and policy data before accepting orders.
