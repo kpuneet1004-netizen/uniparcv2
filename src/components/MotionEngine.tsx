@@ -35,6 +35,7 @@ export default function MotionEngine(){
     const tick=(time:number)=>{lenis.raf(time*1000);};
     lenis.on('scroll',()=>ScrollTrigger.update());
     gsap.ticker.add(tick);
+    gsap.ticker.fps(60);
     gsap.ticker.lagSmoothing(0);
 
     const cleanupListeners:Array<()=>void>=[];
