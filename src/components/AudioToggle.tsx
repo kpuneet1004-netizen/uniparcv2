@@ -1,57 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
+const STORAGE_KEY = 'uniparc-sound-enabled';
+
 export default function AudioToggle() {
   const [enabled, setEnabled] = useState(false);
-  const contextRef = useRef<AudioContext | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeFrame = useRef<number | null>(null);
 
-  useEffect(() => () => {
-    const context = contextRef.current;
-    if (context && context.state !== 'closed') void context.close();
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio) audio.volume = 0;
+    // Persisted preference is intentionally not autoplayed. The next user gesture
+    // is required by browser audio policies before the soundtrack can start.
+    try {
+      window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Storage may be unavailable in private browsing; audio still works.
+    }
+    return () => {
+      if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    };
   }, []);
 
+  const fadeTo = (target: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (fadeFrame.current !== null) window.cancelAnimationFrame(fadeFrame.current);
+    const start = audio.volume;
+    const beganAt = performance.now();
+    const duration = 850;
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - beganAt) / duration);
+      audio.volume = start + (target - start) * (1 - Math.pow(1 - progress, 3));
+      if (progress < 1) fadeFrame.current = window.requestAnimationFrame(step);
+      else {
+        fadeFrame.current = null;
+        if (target === 0) audio.pause();
+      }
+    };
+    fadeFrame.current = window.requestAnimationFrame(step);
+  };
+
   const toggle = async () => {
-    const context = contextRef.current;
+    const audio = audioRef.current;
+    if (!audio) return;
     if (enabled) {
-      if (context?.state === 'running') await context.suspend();
       setEnabled(false);
+      try { window.localStorage.setItem(STORAGE_KEY, 'false'); } catch { /* optional */ }
+      fadeTo(0);
       return;
     }
-
-    const AudioContextClass = window.AudioContext;
-    if (!AudioContextClass) return;
-
     try {
-      const audioContext = context ?? new AudioContextClass();
-      if (!context) {
-        contextRef.current = audioContext;
-        const master = audioContext.createGain();
-        master.gain.setValueAtTime(0.0001, audioContext.currentTime);
-        master.gain.exponentialRampToValueAtTime(0.004, audioContext.currentTime + 1.2);
-        master.connect(audioContext.destination);
-
-        // Original, very low-volume ambient tones. Audio starts only after a user gesture.
-        [55, 82.41, 110].forEach((frequency, index) => {
-          const oscillator = audioContext.createOscillator();
-          const voice = audioContext.createGain();
-          oscillator.type = index === 1 ? 'triangle' : 'sine';
-          oscillator.frequency.value = frequency;
-          voice.gain.value = index === 1 ? 0.18 : 0.12;
-          oscillator.connect(voice).connect(master);
-          oscillator.start();
-        });
-      }
-      if (audioContext.state === 'suspended') await audioContext.resume();
+      audio.volume = 0;
+      await audio.play();
       setEnabled(true);
+      try { window.localStorage.setItem(STORAGE_KEY, 'true'); } catch { /* optional */ }
+      fadeTo(0.22);
     } catch {
       setEnabled(false);
     }
   };
 
   return (
-    <button className="audio-toggle" onClick={() => void toggle()} aria-pressed={enabled} aria-label={enabled ? 'Turn ambient sound off' : 'Turn ambient sound on'}>
-      {enabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-      <span>SOUND {enabled ? 'ON' : 'OFF'}</span>
-    </button>
+    <>
+      <audio ref={audioRef} src="/assets/Audio.mp3" loop preload="none" />
+      <button className="audio-toggle" onClick={() => void toggle()} aria-pressed={enabled} aria-label={enabled ? 'Turn soundtrack off' : 'Turn soundtrack on'}>
+        {enabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+        <span>SOUND {enabled ? 'ON' : 'OFF'}</span>
+      </button>
+    </>
   );
 }
