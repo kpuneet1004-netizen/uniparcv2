@@ -111,7 +111,7 @@ export function FabricRipple({source}:{source:string}){
         if(disposed){loaded.dispose();return;}
         texture=loaded;texture.colorSpace=THREE.SRGBColorSpace;
         material=new THREE.ShaderMaterial({transparent:true,uniforms:{uTexture:{value:texture},uTime:{value:0},uMouse:{value:mouse},uStrength:{value:.012}},vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position,1.0);}',fragmentShader:'uniform sampler2D uTexture; uniform float uTime; uniform vec2 uMouse; uniform float uStrength; varying vec2 vUv; void main(){vec2 uv=vUv; vec2 delta=uv-uMouse; float d=length(delta); float ripple=sin(d*34.0-uTime*4.0)*exp(-d*20.0); float weave=sin(uv.y*20.0+uTime*.35)*cos(uv.x*17.0-uTime*.25)*.0015; uv+=normalize(delta+vec2(.0001))*ripple*uStrength+vec2(weave); gl_FragColor=texture2D(uTexture,uv);}'});
-        const scene=new THREE.Scene(),camera=new THREE.Camera(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);scene.add(quad);
+        const scene=new THREE.Scene(),camera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2),quad=new THREE.Mesh(geometry,material);scene.add(quad);
         const resize=()=>{const w=canvas.clientWidth||640,h=canvas.clientHeight||640;renderer.setSize(w,h,false);};
         const observer=new ResizeObserver(resize);observer.observe(canvas);
         const host=canvas.closest('.hero-image');host?.classList.add('has-webgl');
@@ -121,7 +121,7 @@ export function FabricRipple({source}:{source:string}){
         const pointer=(e:PointerEvent)=>{const rect=canvas.getBoundingClientRect();target.set((e.clientX-rect.left)/rect.width,1-(e.clientY-rect.top)/rect.height);};
         host?.addEventListener('pointermove',pointer,{passive:true});
         canvas.dataset.webglReady='true';
-        (canvas as HTMLCanvasElement & {cleanup?:()=>void}).cleanup=()=>{visibility.disconnect();observer.disconnect();host?.removeEventListener('pointermove',pointer);cancelAnimationFrame(frame);material.dispose();texture.dispose();renderer.dispose();host?.classList.remove('has-webgl');};
+        (canvas as HTMLCanvasElement & {cleanup?:()=>void}).cleanup=()=>{visibility.disconnect();observer.disconnect();host?.removeEventListener('pointermove',pointer);cancelAnimationFrame(frame);material.dispose();geometry.dispose();texture.dispose();renderer.dispose();host?.classList.remove('has-webgl');};
       },undefined,()=>{canvas.dataset.webglReady='fallback';});
     }catch{canvas.dataset.webglReady='fallback';}
     return()=>{disposed=true;cancelAnimationFrame(frame);(canvas as HTMLCanvasElement & {cleanup?:()=>void}).cleanup?.();};
