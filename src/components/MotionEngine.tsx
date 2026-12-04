@@ -16,7 +16,7 @@ export function Preloader(){
     timeline.to('[data-loader-mark]',{scale:1.08,opacity:.55,duration:.18,yoyo:true,repeat:1,ease:'power2.inOut'},0);
     timeline.to('[data-loader-curtain]',{clipPath:'inset(0 0 100% 0)',duration:reduced ? 0.01 : 0.85,ease:'expo.inOut'},reduced ? 0.12 : 1.05);
     timeline.to('[data-loader-content]',{autoAlpha:0,duration:.2},'<');
-    return()=>timeline.kill();
+    return()=>{timeline.kill();};
   },[]);
   if(!visible)return null;
   return <div className="lux-loader" data-loader-curtain aria-hidden="true"><div className="lux-loader-content" data-loader-content><span className="lux-loader-mark" data-loader-mark>UNIPARC</span><span className="lux-loader-count" data-loader-count>000%</span><span className="lux-loader-caption">CULTURE IN ROTATION</span></div></div>;
@@ -63,14 +63,14 @@ export default function MotionEngine(){
         const yTo=gsap.quickTo(pill,'y',{duration:.34,ease:'power3.out'});
         const enter=()=>gsap.to(pill,{autoAlpha:1,scale:1,duration:.22,ease:'power2.out'});
         const leave=()=>gsap.to(pill,{autoAlpha:0,scale:.88,x:0,y:0,duration:.25,ease:'power2.out'});
-        const move=(event:PointerEvent)=>{const rect=card.getBoundingClientRect();xTo(event.clientX-rect.left-rect.width/2);yTo(event.clientY-rect.top-rect.height/2);};
+        const move=(event:Event)=>{const pointer=event as PointerEvent,rect=card.getBoundingClientRect();xTo(pointer.clientX-rect.left-rect.width/2);yTo(pointer.clientY-rect.top-rect.height/2);};
         card.addEventListener('pointerenter',enter);card.addEventListener('pointerleave',leave);card.addEventListener('pointermove',move);
         cleanupListeners.push(()=>{card.removeEventListener('pointerenter',enter);card.removeEventListener('pointerleave',leave);card.removeEventListener('pointermove',move);});
       });
       document.querySelectorAll<HTMLElement>('.comparison').forEach((comparison)=>{
         const line=comparison.querySelector<HTMLElement>('.compare-line');
         if(!line)return;
-        const move=(event:PointerEvent)=>{const rect=comparison.getBoundingClientRect(),lineX=rect.left+rect.width*(parseFloat(line.style.left||'50%')/100);const near=Math.abs(event.clientX-lineX)<90;gsap.to(line,{scale:near?1.08:1,duration:.24,ease:'power2.out'});};
+        const move=(event:Event)=>{const pointer=event as PointerEvent,rect=comparison.getBoundingClientRect(),lineX=rect.left+rect.width*(parseFloat(line.style.left||'50%')/100);const near=Math.abs(pointer.clientX-lineX)<90;gsap.to(line,{scale:near?1.08:1,duration:.24,ease:'power2.out'});};
         comparison.addEventListener('pointermove',move);
         cleanupListeners.push(()=>comparison.removeEventListener('pointermove',move));
       });
@@ -118,7 +118,7 @@ export function FabricRipple({source}:{source:string}){
         const render=()=>{if(!active||disposed)return;frame=requestAnimationFrame(render);mouse.lerp(target,.075);material.uniforms.uMouse.value=mouse;material.uniforms.uTime.value=clock.getElapsedTime();renderer.render(scene,camera);};
         const visibility=new IntersectionObserver(entries=>{active=entries[0]?.isIntersecting??false;if(active){clock.start();render();}else cancelAnimationFrame(frame);},{threshold:.05});
         visibility.observe(canvas);
-        const pointer=(e:PointerEvent)=>{const rect=canvas.getBoundingClientRect();target.set((e.clientX-rect.left)/rect.width,1-(e.clientY-rect.top)/rect.height);};
+        const pointer=(e:Event)=>{const event=e as PointerEvent,rect=canvas.getBoundingClientRect();target.set((event.clientX-rect.left)/rect.width,1-(event.clientY-rect.top)/rect.height);};
         host?.addEventListener('pointermove',pointer,{passive:true});
         canvas.dataset.webglReady='true';
         (canvas as HTMLCanvasElement & {cleanup?:()=>void}).cleanup=()=>{visibility.disconnect();observer.disconnect();host?.removeEventListener('pointermove',pointer);cancelAnimationFrame(frame);material.dispose();geometry.dispose();texture.dispose();renderer.dispose();host?.classList.remove('has-webgl');};
