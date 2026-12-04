@@ -345,3 +345,5 @@ h1,h2,h3,p { margin-top: 0; }
   .hero-emblem,.hero-emblem-core,.community-orbit,.ticker-track,.intro-mark span,.intro-mark i,.intro-mark:after,.hero-signal i { animation: none !important; }
   .hero:after { display: none; }
 }
+
+.archive-empty{margin:22px 0;padding:30px 22px;border:1px solid var(--border);background:var(--charcoal)}.archive-empty .mono-label{color:var(--lime);font-size:8px}.archive-empty p{max-width:54ch;margin:12px 0 0;color:var(--silver);font-size:13px;line-height:1.7}
