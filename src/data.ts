@@ -138,6 +138,6 @@ export const productColors = [
 ];
 
 export const lensImages = {
-  distance: gorgonImage,
+  distance: asset('Sofi in a UNIPARC Tee.png'),
   close: gorgonImage,
 };
