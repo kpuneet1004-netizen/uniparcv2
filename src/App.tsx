@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 import { collections, featuredProducts } from './data';
 import Reveal from './components/Reveal';
 import AudioToggle from './components/AudioToggle';
@@ -15,13 +17,22 @@ export default function App() {
       setIntroDone(true);
       return;
     }
-    const timer = window.setTimeout(() => setIntroDone(true), 950);
+    const timer = window.setTimeout(() => setIntroDone(true), 1550);
     if (!reduceMotion) {
       const ctx = gsap.context(() => {
-        gsap.fromTo('.hero-copy > *', { y: 48, autoAlpha: 0 }, {
-          y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.13, delay: 0.25, ease: 'power4.out',
+        const entrance = gsap.timeline({ delay: 0.35 });
+        entrance.fromTo('.hero-copy .eyebrow', { y: 20, autoAlpha: 0, letterSpacing: '0.4em' }, {
+          y: 0, autoAlpha: 1, letterSpacing: '0.13em', duration: 0.7, ease: 'power3.out',
+        }).fromTo('.hero h1 .hero-line', { yPercent: 115, rotateX: -35 }, {
+          yPercent: 0, rotateX: 0, duration: 1.15, stagger: 0.12, ease: 'power4.out',
+        }, '-=0.25').fromTo('.hero-bottom, .hero-side-note, .hero-index', { y: 24, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out',
+        }, '-=0.5');
+        gsap.fromTo('.hero-orbit', { scale: 0.65, autoAlpha: 0, rotate: -35 }, {
+          scale: 1, autoAlpha: 1, rotate: 0, duration: 1.8, ease: 'expo.out',
         });
         gsap.to('.hero-orbit', { rotate: 360, duration: 42, repeat: -1, ease: 'none' });
+        gsap.to('.hero-orbit-inner', { y: -18, duration: 3.6, repeat: -1, yoyo: true, ease: 'sine.inOut' });
         gsap.to('.hero-orbit-inner', { rotate: -360, duration: 29, repeat: -1, ease: 'none' });
       });
       return () => {
@@ -30,6 +41,27 @@ export default function App() {
       };
     }
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.section-kicker, .section-heading h2, .intro-grid h2, .manifesto-band p, .closing-section h2').forEach((node) => {
+        gsap.fromTo(node, { y: 42, autoAlpha: 0, clipPath: 'inset(0 0 35% 0)' }, {
+          y: 0, autoAlpha: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: node, start: 'top 86%', once: true },
+        });
+      });
+      gsap.to('.manifesto-band', {
+        backgroundColor: '#c7ff00', color: '#10100f', ease: 'none',
+        scrollTrigger: { trigger: '.manifesto-band', start: 'top 75%', end: 'bottom 25%', scrub: 0.8 },
+      });
+      gsap.to('.closing-orbit', {
+        rotate: 180, scale: 1.18, ease: 'none',
+        scrollTrigger: { trigger: '.closing-section', start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+    });
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {
@@ -63,14 +95,20 @@ export default function App() {
       </div>}
 
       <main id="top">
-        <section className="hero">
+        <section className="hero" onPointerMove={(event) => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty('--pointer-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
+          event.currentTarget.style.setProperty('--pointer-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
+        }}>
           <div className="hero-grain" />
           <div className="hero-topline"><span>INDEPENDENT CULTURE LABEL</span><span>EST. MMXXIV · INDIA</span></div>
+          <div className="hero-signal" aria-hidden="true"><span>UNIVERSE // 001</span><span>IDENTITY IS INFINITE</span><i /></div>
           <div className="hero-orbit" aria-hidden="true"><div className="orbit-dot" /><div className="orbit-cross">✳</div></div>
           <div className="hero-orbit-inner" aria-hidden="true"><span>U</span></div>
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-dot" /> A UNIVERSE OF CULTURE</p>
-            <h1>WEAR WHAT<br /><em>DEFINES</em> YOU<span className="period">.</span></h1>
+            <h1><span className="hero-line">WEAR WHAT</span><span className="hero-line"><em>DEFINES</em> YOU<span className="period">.</span></span></h1>
             <div className="hero-bottom">
               <p>For the things that make you, <strong>you.</strong><br />Culture isn't just what you consume.<br />It's what you carry.</p>
               <a className="round-link" href="#collections" aria-label="Explore collections"><ArrowDown size={19} /></a>
