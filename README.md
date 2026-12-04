@@ -41,5 +41,6 @@ The site header and footer use `public/assets/UNIPARC LOGO.svg` as the logo sour
 - Sound is opt-in; no autoplay.
 - Reduced-motion preferences bypass Lenis/GSAP choreography and disable WebGL.
 - Product and collection images are lazy-loaded.
-- Motion uses transform, opacity and clip-path where practical; 60fps is a target and should be profiled on representative devices.
+- Motion uses transform, opacity and clip-path where practical; GSAP is configured for a 60fps cadence, but actual frame rate must be profiled on representative devices.
+- Product drawer uses an eased clip-path entrance and reverse exit; marketplace marquee responds to ScrollTrigger velocity.
 - Three.js and GSAP are split into dedicated build chunks.
