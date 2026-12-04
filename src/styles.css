@@ -347,3 +347,10 @@ h1,h2,h3,p { margin-top: 0; }
 }
 
 .archive-empty{margin:22px 0;padding:30px 22px;border:1px solid var(--border);background:var(--charcoal)}.archive-empty .mono-label{color:var(--lime);font-size:8px}.archive-empty p{max-width:54ch;margin:12px 0 0;color:var(--silver);font-size:13px;line-height:1.7}
+
+/* Accessible touch targets and fine interaction details */
+.universe-filter,.archive-filters button,.lens-controls button,.gallery-tabs button,.size-options button,.icon-button{min-height:44px}
+.swatch{width:44px;height:44px}
+.size-chart-link{min-height:44px;padding:0 5px}
+.lens-controls button{padding-inline:10px}
+@media(max-width:480px){.lens-controls button{min-height:44px}.gallery-tabs button{min-height:44px}}
