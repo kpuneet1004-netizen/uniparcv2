@@ -19,7 +19,7 @@ export function Preloader(){
     return()=>{timeline.kill();};
   },[]);
   if(!visible)return null;
-  return <div className="lux-loader" data-loader-curtain aria-hidden="true"><div className="lux-loader-content" data-loader-content><span className="lux-loader-mark" data-loader-mark><img src="/assets/UNIPARC%20LOGO.svg" alt=""/></span><span className="lux-loader-count" data-loader-count>000%</span><span className="lux-loader-caption">CULTURE IN ROTATION</span></div></div>;
+  return <div className="lux-loader" data-loader-curtain aria-hidden="true"><div className="lux-loader-content" data-loader-content><span className="lux-loader-mark" data-loader-mark><img src="/assets/UNIPARC%20LOGO.svg" alt=""/></span><span className="lux-loader-count" data-loader-count>00%</span><span className="lux-loader-caption">ANIME // GAMING // INTERNET LORE</span></div></div>;
 }
 
 export default function MotionEngine(){
@@ -57,6 +57,13 @@ export default function MotionEngine(){
         gsap.fromTo(el,{y:36,opacity:0},{y:0,opacity:1,duration:.85,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*.08});
       });
 
+
+      document.querySelectorAll<HTMLElement>('.story-tabs button,.story-feature').forEach((card)=>{
+        const move=(event:Event)=>{const pointer=event as PointerEvent,rect=card.getBoundingClientRect(),x=(pointer.clientX-rect.left)/rect.width-.5,y=(pointer.clientY-rect.top)/rect.height-.5;gsap.to(card,{rotateY:x*7,rotateX:-y*6,transformPerspective:900,duration:.35,ease:'power3.out',overwrite:true});card.style.setProperty('--foil-x',(x+0.5)*100+'%');card.style.setProperty('--foil-y',(y+0.5)*100+'%');};
+        const reset=()=>gsap.to(card,{rotateX:0,rotateY:0,duration:.55,ease:'power3.out',overwrite:true});
+        card.addEventListener('pointermove',move);card.addEventListener('pointerleave',reset);
+        cleanupListeners.push(()=>{card.removeEventListener('pointermove',move);card.removeEventListener('pointerleave',reset);});
+      });
       document.querySelectorAll<HTMLElement>('.product-image').forEach((card)=>{
         const pill=card.querySelector<HTMLElement>('.inspect-follower');
         if(!pill)return;
