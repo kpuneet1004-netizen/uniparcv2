@@ -1,11 +1,14 @@
 # UNIPARC
 
-A culture-first, industrial-metallic storefront for UNIPARC.
+A culture-first, obsidian-and-bone editorial storefront for UNIPARC.
 
 ## Stack
 - React 19 + TypeScript + Vite
-- GSAP + ScrollTrigger for scroll choreography
-- Three.js chrome artifact with Web Audio analyser response
+- Lenis + GSAP ticker + ScrollTrigger for inertial scroll choreography (`lerp: 0.085`)
+- GSAP reveal timelines using `expo.out` and `power4.inOut`-family easing
+- Three.js hero image ripple shader with pointer displacement; render loop pauses outside the viewport
+- Web Audio `AnalyserNode` drives the header micro-meter while sound remains opt-in
+- Cinematic counter/curtain loader, masked hero typography, scrubbed culture parallax, pinned desktop narrative, product hover states, magnetic cursor pill and velocity-responsive marketplace strip
 - Cloudflare Workers Static Assets
 
 ## Local development
@@ -36,6 +39,7 @@ The site header and footer use `public/assets/UNIPARC LOGO.svg` as the logo sour
 
 ## Accessibility and performance
 - Sound is opt-in; no autoplay.
-- Reduced-motion preferences are respected.
+- Reduced-motion preferences bypass Lenis/GSAP choreography and disable WebGL.
 - Product and collection images are lazy-loaded.
+- Motion uses transform, opacity and clip-path where practical; 60fps is a target and should be profiled on representative devices.
 - Three.js and GSAP are split into dedicated build chunks.
