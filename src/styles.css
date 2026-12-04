@@ -418,3 +418,51 @@ body,.editorial-site{background:var(--obsidian);color:var(--bone)}
 .final-brand{background:radial-gradient(ellipse at 50% 35%,rgba(232,209,155,.055),transparent 52%),var(--obsidian);border-top:1px solid rgba(245,244,240,.12)}
 @media(prefers-reduced-motion:reduce){.uniparc-atmosphere,.uniparc-atmosphere *{animation:none!important;transition:none!important}.hero-image img{transform:none!important}}
 @media(max-width:620px){.uniparc-atmosphere{opacity:.22}.atmosphere-orb{filter:blur(45px)}}
+
+
+/* Culture discovery: selected chapter reveals its story and a clear next step */
+.culture-card{position:relative}
+.culture-card.is-selected{background:var(--obsidian);color:var(--bone);border-color:var(--accent)!important;transform:translateY(-3px)}
+.culture-card.is-selected:before{opacity:.65}
+.culture-card.is-selected p{color:rgba(245,244,240,.72)}
+.culture-card.is-selected .chapter-cta{color:var(--accent)}
+.culture-card:focus-visible,.culture-reveal button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.culture-reveal{position:relative;display:grid;grid-template-columns:.7fr 1.3fr;gap:28px;margin-top:18px;padding:clamp(24px,4vw,48px);background:var(--obsidian);color:var(--bone);overflow:hidden;animation:culture-reveal-in .55s cubic-bezier(.2,.7,.2,1) both}
+.culture-reveal-meta{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font:9px var(--mono);letter-spacing:.06em;color:rgba(245,244,240,.55)}
+.culture-reveal-copy{position:relative;z-index:1;max-width:640px}
+.culture-reveal-kicker{font:9px var(--mono);letter-spacing:.08em;color:var(--accent);margin:0 0 20px}
+.culture-reveal-copy h3{font-size:clamp(28px,4.4vw,58px);line-height:.95;letter-spacing:-.065em;text-transform:uppercase;margin:0 0 18px;max-width:600px}
+.culture-reveal-copy>p:not(.culture-reveal-kicker){font-size:13px;line-height:1.65;color:rgba(245,244,240,.68);max-width:480px;margin:0}
+.culture-reveal-copy button{display:inline-flex;align-items:center;gap:16px;margin-top:28px;padding:12px 15px;background:var(--accent);border:0;color:var(--obsidian);font:9px var(--mono);letter-spacing:.04em}
+.culture-reveal-mark{position:absolute;right:-4%;bottom:-38%;width:32%;aspect-ratio:1;border:1px solid rgba(245,244,240,.12);border-radius:50%;display:grid;place-items:center;pointer-events:none}
+.culture-reveal-mark:before,.culture-reveal-mark:after{content:"";position:absolute;inset:12%;border:1px solid rgba(245,244,240,.1);border-radius:50%}
+.culture-reveal-mark:after{inset:25%;border-color:rgba(212,255,0,.2)}
+.culture-reveal-mark span{font-size:clamp(30px,6vw,80px);font-weight:600;letter-spacing:-.1em;color:rgba(245,244,240,.14)}
+.culture-reveal-mark i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent);top:22%;right:22%;box-shadow:0 0 24px rgba(212,255,0,.35)}
+@keyframes culture-reveal-in{from{opacity:0;transform:translateY(14px);clip-path:inset(0 0 12%)}to{opacity:1;transform:translateY(0);clip-path:inset(0)}}
+.compare-labels{align-items:flex-start;flex-wrap:wrap;line-height:1.5}
+.compare-labels span{max-width:48%}
+.compare-labels span:last-child{text-align:right;margin-left:auto}
+.compare-footer{gap:12px;flex-wrap:wrap}
+.compare-footer span:last-child{text-align:right;margin-left:auto}
+.hero-image-label,.hero-image-index{max-width:44%;line-height:1.4}
+.hero-image-index{text-align:right}
+@media(max-width:899px){
+ .culture-reveal{grid-template-columns:1fr;gap:22px}
+ .culture-reveal-meta{flex-direction:row;justify-content:space-between}
+ .culture-reveal-mark{width:44%;right:-8%;bottom:-25%}
+}
+@media(max-width:620px){
+ .culture-reveal{padding:22px 18px;gap:22px}
+ .culture-reveal-meta{font-size:8px;flex-wrap:wrap}
+ .culture-reveal-copy h3{font-size:34px}
+ .culture-reveal-copy>p:not(.culture-reveal-kicker){font-size:12px}
+ .culture-reveal-mark{width:56%;right:-16%;bottom:-16%}
+ .compare-labels span{max-width:46%;font-size:7px}
+ .compare-footer{font-size:7px;left:10px;right:10px;bottom:10px}
+ .hero-image-label,.hero-image-index{max-width:42%;font-size:6px;bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .culture-reveal{animation:none}
+ .culture-card.is-selected{transform:none}
+}
