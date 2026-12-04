@@ -19,7 +19,7 @@ export function Preloader(){
     return()=>{timeline.kill();};
   },[]);
   if(!visible)return null;
-  return <div className="lux-loader" data-loader-curtain aria-hidden="true"><div className="lux-loader-content" data-loader-content><span className="lux-loader-mark" data-loader-mark>UNIPARC</span><span className="lux-loader-count" data-loader-count>000%</span><span className="lux-loader-caption">CULTURE IN ROTATION</span></div></div>;
+  return <div className="lux-loader" data-loader-curtain aria-hidden="true"><div className="lux-loader-content" data-loader-content><span className="lux-loader-mark" data-loader-mark><img src="/assets/UNIPARC%20LOGO.svg" alt=""/></span><span className="lux-loader-count" data-loader-count>000%</span><span className="lux-loader-caption">CULTURE IN ROTATION</span></div></div>;
 }
 
 export default function MotionEngine(){
@@ -33,7 +33,7 @@ export default function MotionEngine(){
     document.documentElement.classList.add('motion-ready');
     const lenis=new Lenis({lerp:.085,smoothWheel:true,autoRaf:false,anchors:true});
     const tick=(time:number)=>{lenis.raf(time*1000);};
-    lenis.on('scroll',ScrollTrigger.update);
+    lenis.on('scroll',()=>ScrollTrigger.update());
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
