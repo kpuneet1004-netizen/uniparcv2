@@ -55,17 +55,21 @@ export default function ExperienceLayer(){
     };
     if(!reduced)window.addEventListener('pointermove',move,{passive:true});
     window.addEventListener('uniparc:audio-state',audioState);
-    document.addEventListener('pointerover',event=>{
+    const pointerCue=(event:Event)=>{
       const target=event.target as Element|null;
       if(target?.closest('a,button,[role="button"]'))cue(event);
-    },{passive:true});
-    document.addEventListener('focusin',event=>{
+    };
+    const focusCue=(event:Event)=>{
       const target=event.target as Element|null;
       if(target?.matches('a,button,[role="button"]'))cue(event);
-    });
+    };
+    document.addEventListener('pointerover',pointerCue,{passive:true});
+    document.addEventListener('focusin',focusCue);
     return()=>{
       window.removeEventListener('pointermove',move);
       window.removeEventListener('uniparc:audio-state',audioState);
+      document.removeEventListener('pointerover',pointerCue);
+      document.removeEventListener('focusin',focusCue);
       cancelAnimationFrame(frame);
       void audioContext.current?.close();
       audioContext.current=null;
