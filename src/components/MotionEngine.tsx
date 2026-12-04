@@ -48,6 +48,7 @@ export default function MotionEngine(){
       gsap.utils.toArray<HTMLElement>('.culture-card').forEach((el,i)=>{
         gsap.fromTo(el,{y:42,opacity:0,clipPath:'inset(12% 12% 12% 12%)'},{y:0,opacity:1,clipPath:'inset(0% 0% 0% 0%)',duration:1.1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 86%',once:true},delay:i*.09});
       });
+      gsap.utils.toArray<HTMLElement>('.culture-card').forEach((el,i)=>{gsap.fromTo(el,{y:i%2? -22:22},{y:i%2?22:-22,ease:'none',scrollTrigger:{trigger:'.culture-grid',start:'top bottom',end:'bottom top',scrub:1.2}});});
       gsap.utils.toArray<HTMLElement>('.culture-card h3,.culture-card p').forEach((el,i)=>{
         gsap.fromTo(el,{y:22,opacity:0},{y:0,opacity:1,duration:.8,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 90%',once:true},delay:(i%2)*.06});
       });
