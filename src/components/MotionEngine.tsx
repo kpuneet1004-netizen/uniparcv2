@@ -12,7 +12,7 @@ export function Preloader(){
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const counter={value:0};
     const timeline=gsap.timeline({onComplete:()=>setVisible(false)});
-    timeline.to(counter,{value:100,duration:reduced ? 0.12 : 1.05,ease:'power2.out',onUpdate:()=>{const el=document.querySelector('[data-loader-count]');if(el)el.textContent=String(Math.round(counter.value)).padStart(3,'0')+'%';}});
+    timeline.to(counter,{value:100,duration:reduced ? 0.12 : 1.05,ease:'power2.out',onUpdate:()=>{const el=document.querySelector('[data-loader-count]');if(el)el.textContent=String(Math.round(counter.value)).padStart(2,'0')+'%';}});
     timeline.to('[data-loader-mark]',{scale:1.08,opacity:.55,duration:.18,yoyo:true,repeat:1,ease:'power2.inOut'},0);
     timeline.to('[data-loader-curtain]',{clipPath:'inset(0 0 100% 0)',duration:reduced ? 0.01 : 0.85,ease:'expo.inOut'},reduced ? 0.12 : 1.05);
     timeline.to('[data-loader-content]',{autoAlpha:0,duration:.2},'<');
