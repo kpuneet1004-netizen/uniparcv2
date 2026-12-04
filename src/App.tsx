@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Menu, X, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { collections, featuredProducts, universes, type Product, type ProductUniverse } from './data';
@@ -196,13 +196,14 @@ export default function App() {
             <button className={activeUniverse === 'All' ? 'is-active' : ''} onClick={() => chooseUniverse('All')}>ALL</button>
             {universes.map((item) => <button key={item.name} className={activeUniverse === item.name ? 'is-active' : ''} onClick={() => chooseUniverse(item.name)}>{item.name.toUpperCase()}</button>)}
           </div>
+          {visibleProducts.length === 0 && <div className="archive-empty"><span className="mono-label">UNIVERSE / ${activeUniverse.toUpperCase()}</span><p>This world is part of the archive. Its next drop is still being curated.</p></div>}
           <div className="product-grid">
             {visibleProducts.map((product, index) => <Reveal key={product.id} delay={index * 0.08}>
               <article className="product-card">
                 <button className="product-image" onClick={() => { setActiveProduct(product); playUiClick(); }} aria-label={`Discover ${product.name} drop ${product.drop}`}>
                   <img src={product.image} alt={`${product.name} ${product.drop} UNIPARC tee`} loading="lazy" decoding="async" />
                   <span className="product-view">DISCOVER <ArrowUpRight size={14} /></span>
-                  <span className="product-drop">{product.drop} / 003</span>
+                  <span className="product-drop">DROP / {product.drop}</span>
                 </button>
                 <div className="product-info"><div><p>{product.category}</p><h3>{product.name} / {product.drop}</h3><span>250 GSM · OVERSIZED</span></div><strong>{product.priceLabel}</strong></div>
               </article>
