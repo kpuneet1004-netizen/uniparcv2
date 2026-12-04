@@ -2,6 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "uniparcv2",
   "compatibility_date": "2026-12-04",
+  "routes": [
+    { "pattern": "uniparc.in/*", "zone_name": "uniparc.in" },
+    { "pattern": "www.uniparc.in/*", "zone_name": "uniparc.in" }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
