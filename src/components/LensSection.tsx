@@ -6,9 +6,9 @@ type LensSectionProps = { onInteraction?: () => void };
 
 export default function LensSection({ onInteraction }: LensSectionProps) {
   const [position, setPosition] = useState(52);
-  const setLens = (next: number) => {
+  const setLens = (next: number, play = true) => {
     setPosition(next);
-    onInteraction?.();
+    if (play) onInteraction?.();
   };
 
   return (
@@ -28,7 +28,7 @@ export default function LensSection({ onInteraction }: LensSectionProps) {
             <img src={lensImages.close} alt="Close-up view of UNIPARC graphic tee artwork" loading="lazy" decoding="async" />
           </div>
           <div className="lens-divider" style={{ left: `${position}%` }} aria-hidden="true"><span><ArrowLeftRight size={17} /></span></div>
-          <input className="lens-range" type="range" min="0" max="100" value={position} onChange={(event) => setLens(Number(event.target.value))} aria-label="Compare garment at distance and up close" />
+          <input className="lens-range" type="range" min="0" max="100" value={position} onChange={(event) => setLens(Number(event.target.value), false)} aria-label="Compare garment at distance and up close" />
         </div>
         <div className="lens-controls">
           <button className={position < 50 ? 'is-active' : ''} onClick={() => setLens(0)}>DISTANCE</button>
